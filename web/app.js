@@ -526,7 +526,7 @@
           ["Read owner", owner],
           ["Emergency paused", paused === undefined ? "Unavailable" : paused],
           ["Policy count", pick(account, ["policyCount", "totalPolicies", "policies"])],
-          ["Active policies", pick(account, ["activePolicyCount", "activePolicies"])],
+          ["Active policies", policies ? policies.filter(function (policy) { var a = pick(policy, ["active", "isActive", "enabled"]); return a === true || String(a).toLowerCase() === "true"; }).length : pick(account, ["activePolicyCount", "activePolicies"])],
           ["Account error", state.errors.account || "None"]
         ]) + rawDetails(account)
       : emptyState("No read owner selected", "Connect Adena or set a read owner address in Settings. Account data will not be invented.");
