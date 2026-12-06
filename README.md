@@ -34,7 +34,7 @@ BOUNCER does not intercept transactions by itself. Only applications that explic
 
 Status: live on the Onyx testnet. BOUNCER realm: https://onyx.testnets.gno.land/r/g1s3y0xyswj655qqk5x9hqdsdcs47m4e4ge332px/bouncer Protected Vault: https://onyx.testnets.gno.land/r/g1s3y0xyswj655qqk5x9hqdsdcs47m4e4ge332px/bouncervault Verified live on 6 Dec 2026: policy pol-1 caps vault transfers at 50 GNOT, a 10 GNOT transfer was allowed and executed, a 200 GNOT transfer was blocked by pol-1.
 
-Console: https://edgeman1.github.io/bouncer/ Demo video: docs/demo-video/bouncer-demo.mp4 Signing route verified live on Onyx with gnokey calls for policy creation, deposit, allowed transfer and blocked transfer. The console also prepares Adena wallet calls and copyable gnokey commands. Adena signing itself was not live tested in this environment, so it is not claimed as verified.
+Console: https://edgeman1.github.io/bouncer/ Demo video: docs/demo-video/bouncer-demo.mp4 Signing routes verified live on Onyx. Gnokey calls proved policy creation, deposit, allowed transfer and blocked transfer. Adena signing was also verified live by creating the Adena Test policy pol-3 at height 1667277 through the console. The console also prepares copyable gnokey commands.
 
 Second integration example: Tip Jar at https://onyx.testnets.gno.land/r/g1s3y0xyswj655qqk5x9hqdsdcs47m4e4ge332px/tipjar Source in examples/tipjar. Verified live: 2 GNOT tip allowed under a 5 GNOT tip policy, 9 GNOT tip blocked by BOUNCER.
 
