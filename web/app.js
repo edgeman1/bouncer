@@ -341,6 +341,8 @@
     var code = response.code;
     if (status === "failure" || (typeof code === "number" && code !== 0)) {
       var message = response.message || response.error || response.data && response.data.message || action + " was rejected or failed in Adena.";
+      var walletDetail = response.data && (response.data.error || response.data.message);
+      if (walletDetail && String(walletDetail) !== String(message)) message += " Detail: " + String(walletDetail);
       var detail = type ? " (" + type + (typeof code === "number" ? " " + code : "") + ")" : "";
       throw new Error(String(message) + detail);
     }
@@ -452,7 +454,7 @@
 
   function detectWallet() {
     state.wallet.available = !!adena();
-    if (!state.wallet.connected) {
+    if (!state.wallet.connected && !state.wallet.connecting && /^(Checking for Adena|Adena detected|Adena was not detected)/.test(state.wallet.status)) {
       state.wallet.status = state.wallet.available
         ? "Adena detected. Connect to sign transactions."
         : "Adena was not detected. Use gnoweb actions or gnokey commands as fallback.";
