@@ -24,6 +24,7 @@
       address: "",
       network: null,
       coins: null,
+      connecting: false,
       status: "Checking for Adena."
     },
     data: {
@@ -365,21 +366,10 @@
       });
   }
 
-  function establishAdena(provider, useChainId, networkAdded) {
+  function establishAdena(provider) {
     return Promise.resolve()
-      .then(function () {
-        return useChainId
-          ? provider.AddEstablish("BOUNCER", [state.settings.chainId])
-          : provider.AddEstablish("BOUNCER");
-      })
+      .then(function () { return provider.AddEstablish("BOUNCER"); })
       .then(function (response) {
-        var type = walletResponseType(response);
-        if (!useChainId && type === "UNEXPECTED_ERROR") {
-          return establishAdena(provider, true, false);
-        }
-        if (useChainId && !networkAdded && type === "UNADDED_NETWORK") {
-          return addAdenaNetwork(provider).then(function () { return establishAdena(provider, true, true); });
-        }
         return assertWalletSuccess(response, "Adena connection", ["ALREADY_CONNECTED"]);
       });
   }
@@ -455,7 +445,9 @@
       ? text(pick(network, ["networkName", "chainName", "name", "chainId", "chainID", "id"]), "Connected network")
       : "Unknown";
     $("#wallet-coins").textContent = formatCoins(state.wallet.coins);
-    $("#connect-wallet").textContent = state.wallet.connected ? "Refresh Adena account" : "Connect Adena";
+    var connectButton = $("#connect-wallet");
+    connectButton.disabled = !!state.wallet.connecting;
+    connectButton.textContent = state.wallet.connecting ? "Waiting for Adena approval" : state.wallet.connected ? "Refresh Adena account" : "Connect Adena";
   }
 
   function detectWallet() {
@@ -469,6 +461,7 @@
   }
 
   function connectWallet() {
+    if (state.wallet.connecting) return Promise.resolve(false);
     var provider = adena();
     if (!provider) {
       state.wallet.available = false;
@@ -480,11 +473,12 @@
     }
 
     state.wallet.available = true;
-    state.wallet.status = "Waiting for Adena approval.";
+    state.wallet.connecting = true;
+    state.wallet.status = "Waiting for Adena approval. Approve the Adena popup, do not tap Connect again.";
     renderWallet();
 
     var stage = "connection request";
-    return establishAdena(provider, false, false)
+    return establishAdena(provider)
       .then(function () {
         stage = "account read";
         state.wallet.status = "Connected. Reading Adena account.";
@@ -517,6 +511,7 @@
         if (state.wallet.coins === undefined && account.account) {
           state.wallet.coins = pick(account.account, ["coins", "balance", "balances", "amount"]);
         }
+        state.wallet.connecting = false;
         state.wallet.status = "Connected through Adena.";
         state.settings.ownerAddress = state.wallet.address;
         saveSettings();
@@ -527,6 +522,7 @@
         return refreshData().then(function () { return true; });
       })
       .catch(function (error) {
+        state.wallet.connecting = false;
         state.wallet.connected = false;
         state.wallet.status = "Adena connection failed at " + stage + ": " + error.message + " You can still use gnoweb actions or gnokey commands.";
         renderWallet();
