@@ -4,6 +4,16 @@ Don't trust the transaction. Verify the rules.
 
 BOUNCER is a reusable on-chain transaction policy engine for Gno applications. Users define security rules before sensitive operations execute. An integrated application asks BOUNCER for authorization, BOUNCER evaluates the proposed action against the user's policies in the realm, and the application executes only on ALLOW or after a fully approved request is consumed.
 
+## Judge quickstart, 30 seconds
+
+Most guardrail entries protect one AI agent wallet. BOUNCER is a general policy engine any Gno application can integrate, with multi approval, emergency pause and audit history. Two live integrations prove it: Protected Vault and Tip Jar.
+
+- Demo video: https://youtu.be/LPsuqT-UvQg
+- Live console: https://edgeman1.github.io/bouncer/
+- Live BOUNCER realm: https://onyx.testnets.gno.land/r/g1s3y0xyswj655qqk5x9hqdsdcs47m4e4ge332px/bouncer
+- Live proof: 50 GNOT vault policy, 10 GNOT allowed and executed, 200 GNOT blocked. Tip Jar: 2 GNOT tip allowed under 5 GNOT policy, 9 GNOT tip blocked.
+- Tests: 18 of 18 Gno tests pass, plus Tip Jar test. Run ./scripts/test.sh
+
 BOUNCER does not intercept transactions by itself. Only applications that explicitly integrate and enforce BOUNCER authorization are protected.
 
 ## What is built
