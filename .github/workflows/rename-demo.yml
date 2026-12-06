@@ -1,0 +1,20 @@
+name: rename-demo
+on:
+  push:
+    paths:
+      - '.github/workflows/rename-demo.yml'
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name "edgeman1"
+          git config user.email "edgeman1@users.noreply.github.com"
+          mv -f docs/demo-video/bouncer-final.mp4 docs/demo-video/bouncer-demo.mp4
+          rm .github/workflows/rename-demo.yml
+          git add -A
+          git commit -m "Tip Jar integration, real recording demo, honest signing route"
+          git push
