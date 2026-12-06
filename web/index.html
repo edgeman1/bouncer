@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BOUNCER | Programmable security for Gno applications</title>
+  <meta name="description" content="BOUNCER is a reusable on-chain transaction policy engine for Gno applications.">
+  <meta name="theme-color" content="#0b0d0c">
+  <meta name="gnoconnect:rpc" content="https://rpc.onyx.testnets.gno.land:443">
+  <meta name="gnoconnect:chainid" content="onyx-1">
+  <meta name="gnoconnect:txdomains" content="auto,onyx.testnets.gno.land">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary">
+      <a class="brand" href="#/landing" aria-label="BOUNCER home">
+        <img class="brand-mark" src="logo.svg" alt="BOUNCER logo">
+        <span>
+          <strong>BOUNCER</strong>
+          <small>The door for Gno apps</small>
+        </span>
+      </a>
+
+      <nav class="nav-list" id="primary-nav">
+        <a href="#/landing" data-route-link="landing">Overview</a>
+        <a href="#/dashboard" data-route-link="dashboard">Dashboard</a>
+        <a href="#/policies" data-route-link="policies">Policies</a>
+        <a href="#/create-policy" data-route-link="create-policy">Create policy</a>
+        <a href="#/simulator" data-route-link="simulator">Simulator</a>
+        <a href="#/vault" data-route-link="vault">Protected vault</a>
+        <a href="#/activity" data-route-link="activity">Activity</a>
+        <a href="#/approvals" data-route-link="approvals">Approvals</a>
+        <a href="#/settings" data-route-link="settings">Settings</a>
+        <a href="#/documentation" data-route-link="documentation">Documentation</a>
+      </nav>
+
+      <section class="wallet-card" aria-labelledby="wallet-title">
+        <div class="wallet-card-head">
+          <span class="status-dot" id="wallet-dot" aria-hidden="true"></span>
+          <h2 id="wallet-title">Wallet</h2>
+        </div>
+        <p id="wallet-status">Checking for Adena.</p>
+        <dl class="compact-dl">
+          <div><dt>Address</dt><dd id="wallet-address">Not connected</dd></div>
+          <div><dt>Network</dt><dd id="wallet-network">Unknown</dd></div>
+          <div><dt>Coins</dt><dd id="wallet-coins">Unavailable</dd></div>
+        </dl>
+        <button class="button button-primary button-block" id="connect-wallet" type="button">Connect Adena</button>
+        <p class="microcopy">BOUNCER never asks for a seed phrase or private key.</p>
+      </section>
+    </aside>
+
+    <div class="content-column">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="route-eyebrow">Security infrastructure</p>
+          <h1 id="route-title">Overview</h1>
+        </div>
+        <div class="topbar-actions">
+          <div class="network-pill" title="Configured network">
+            <span class="status-dot status-dot-neutral" id="rpc-dot" aria-hidden="true"></span>
+            <span id="network-label">Onyx · onyx-1</span>
+          </div>
+          <button class="button button-secondary" id="refresh-data" type="button">Refresh chain data</button>
+        </div>
+      </header>
+
+      <div class="notice" id="global-notice" role="status" aria-live="polite">
+        Chain data has not loaded yet. BOUNCER will show unavailable states instead of invented values.
+      </div>
+
+      <main id="main" tabindex="-1">
+                <section class="view" id="view-landing" data-view="landing" aria-labelledby="landing-heading">
+          <nav class="landing-nav" aria-label="Landing">
+            <a class="landing-brand" href="#/landing"><img src="logo.svg" alt=""> BOUNCER</a>
+            <div class="landing-links">
+              <a href="#/dashboard">Dashboard</a>
+              <a href="#/simulator">Simulator</a>
+              <a href="#/documentation">Docs</a>
+            </div>
+            <a class="button button-primary landing-cta" href="#/dashboard">Open Dashboard</a>
+          </nav>
+          <div class="hero">
+            <div class="hero-copy">
+              <p class="eyebrow">Don't trust the transaction. Verify the rules.</p>
+              <h2 id="landing-heading">Your application. <span class="highlight">Your rules.</span> Your security.</h2>
+              <p class="hero-sub">BOUNCER gives Gno applications a programmable security layer to validate sensitive actions before they execute.</p>
+              <p class="door-line">Every sensitive action gets checked at the door. On the list, it passes. Not tonight, it does not.</p>
+              <div class="button-row">
+                <a class="button button-primary" href="#/dashboard">Open Dashboard</a>
+                <a class="button button-secondary" href="#/simulator">Explore the Security Engine</a>
+              </div>
+              <ul class="hero-points">
+                <li>Realm enforced decisions</li>
+                <li>Atomic protected vault flow</li>
+                <li>Auditable approvals and blocks</li>
+              </ul>
+            </div>
+
+            <form class="panel demo-panel" id="landing-demo-form">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Interactive security demonstration</p>
+                  <h3>Evaluate a proposed transfer</h3>
+                </div>
+                <span class="badge badge-outline">Read only</span>
+              </div>
+              <p class="muted">This calls <code>EvaluateJSON</code> on the configured BOUNCER realm. It does not move funds or reserve usage.</p>
+              <label>Policy owner address
+                <input name="owner" autocomplete="off" spellcheck="false" placeholder="g1...">
+              </label>
+              <label>Target realm path
+                <input name="target" autocomplete="off" spellcheck="false">
+              </label>
+              <label>Recipient address
+                <input name="recipient" autocomplete="off" spellcheck="false" placeholder="g1...">
+              </label>
+              <div class="form-grid two">
+                <label>Action type
+                  <input name="action" value="vault.transfer" autocomplete="off">
+                </label>
+                <label>Amount in GNOT
+                  <input name="amount" inputmode="decimal" value="10" autocomplete="off">
+                </label>
+              </div>
+              <button class="button button-primary button-block" type="submit">Run read-only evaluation</button>
+              <div class="result-box" id="landing-demo-result" aria-live="polite">
+                No evaluation has run yet. Enter an owner with policies on the configured realm.
+              </div>
+            </form>
+          </div>
+
+          <section class="section-block" aria-labelledby="how-heading">
+            <div class="section-head">
+              <p class="eyebrow">How BOUNCER works</p>
+              <h3 id="how-heading">Authorization before execution</h3>
+              <p>BOUNCER does not intercept every Gno transaction. A protected application explicitly asks for a decision and must obey it.</p>
+            </div>
+            <ol class="steps">
+              <li><span>01</span><h4>Define policy</h4><p>The owner sets limits, recipient rules, trusted realm paths, pause state, and approval requirements.</p></li>
+              <li><span>02</span><h4>Request authorization</h4><p>The integrated realm submits the owner, action, recipient, amount, and unique request ID.</p></li>
+              <li><span>03</span><h4>Evaluate on chain</h4><p>Every applicable active policy is checked by the BOUNCER realm, not by frontend code.</p></li>
+              <li><span>04</span><h4>Execute or stop</h4><p>The application executes only after ALLOW or completed approval, then records execution in the same flow.</p></li>
+            </ol>
+          </section>
+
+          <section class="section-block" aria-labelledby="features-heading">
+            <div class="section-head">
+              <p class="eyebrow">Core controls</p>
+              <h3 id="features-heading">Rules users can understand</h3>
+            </div>
+            <div class="feature-grid">
+              <article><h4>Spending boundaries</h4><p>Maximum amount per action, rolling window limit, and maximum actions per window.</p></article>
+              <article><h4>Recipient control</h4><p>Approved recipient allowlists and blocked recipient denylists with explicit reasons.</p></article>
+              <article><h4>Trusted applications</h4><p>Code realms need explicit trust. The caller path is derived by BOUNCER, not claimed by the caller.</p></article>
+              <article><h4>Emergency pause</h4><p>Account and policy level pause controls stop new authorization when risk appears.</p></article>
+              <article><h4>Multi-approval</h4><p>High-risk actions can require distinct configured approvers. Owners cannot approve their own request.</p></article>
+              <article><h4>Audit history</h4><p>Allowed, blocked, pending, rejected, expired, cancelled, and executed requests remain inspectable.</p></article>
+            </div>
+          </section>
+
+          <section class="section-block panel" aria-labelledby="architecture-heading">
+            <div class="section-head">
+              <p class="eyebrow">Architecture</p>
+              <h3 id="architecture-heading">One policy realm. One protected integration.</h3>
+              <p>Keeping policy, authorization, approvals, usage reservation, and audit state together avoids split decisions.</p>
+            </div>
+            <div class="architecture" role="img" aria-label="Diagram showing a user and protected application calling the BOUNCER realm, which returns allow, block, or require approval before the protected vault executes.">
+              <div class="arch-node"><strong>User</strong><span>Policies and approvals</span></div>
+              <div class="arch-arrow" aria-hidden="true">→</div>
+              <div class="arch-node arch-node-accent"><strong>BOUNCER realm</strong><span>Policies · Evaluate · Reserve · Audit</span></div>
+              <div class="arch-arrow" aria-hidden="true">→</div>
+              <div class="arch-node"><strong>Protected vault</strong><span>Deposit · Transfer · Execute</span></div>
+              <div class="arch-decisions">
+                <span class="decision decision-allow">ALLOW</span>
+                <span class="decision decision-block">BLOCK</span>
+                <span class="decision decision-approval">REQUIRE_APPROVAL</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="section-block split-panel" aria-labelledby="developer-heading">
+            <div>
+              <p class="eyebrow">Developer integration</p>
+              <h3 id="developer-heading">Make the protected realm enforce the answer</h3>
+              <p>Call BOUNCER by crossing into it, inspect the structured decision, and execute only in the allowed branch. For immediate actions, mark execution in the same transaction.</p>
+              <a class="text-link" href="#/documentation">Read the integration guide</a>
+            </div>
+            <pre class="code-block"><code>decision := bouncer.AuthorizeAndReserve(
+    cross(cur),
+    requestID,
+    owner,
+    "transfer",
+    recipient,
+    amountUgnot,
+    "vault transfer",
+)</code></pre>
+          </section>
+        </section>
+
+        <section class="view" id="view-dashboard" data-view="dashboard" aria-labelledby="dashboard-heading" hidden>
+          <div class="view-head">
+            <div>
+              <p class="eyebrow">Live realm state</p>
+              <h2 id="dashboard-heading">Security dashboard</h2>
+              <p>Values below come from BOUNCER and Protected Vault JSON reads. Missing data stays unavailable.</p>
+            </div>
+            <div class="protection-status" id="protection-status">Protection status unavailable</div>
+          </div>
+
+          <div class="stat-grid" id="dashboard-stats" aria-live="polite"></div>
+
+          <div class="dashboard-grid">
+            <section class="panel" aria-labelledby="dashboard-account-heading">
+              <div class="panel-head"><h3 id="dashboard-account-heading">Read account</h3><a class="text-link" href="#/settings">Change owner</a></div>
+              <div id="dashboard-account" class="detail-list"></div>
+            </section>
+            <section class="panel" aria-labelledby="dashboard-vault-heading">
+              <div class="panel-head"><h3 id="dashboard-vault-heading">Protected vault</h3><a class="text-link" href="#/vault">Open vault</a></div>
+              <div id="dashboard-vault" class="detail-list"></div>
+            </section>
+          </div>
+
+          <section class="panel" aria-labelledby="dashboard-recent-heading">
+            <div class="panel-head">
+              <h3 id="dashboard-recent-heading">Recent authorization activity</h3>
+              <a class="text-link" href="#/activity">View all activity</a>
+            </div>
+            <div id="dashboard-recent"></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-policies" data-view="policies" aria-labelledby="policies-heading" hidden>
+          <div class="view-head">
+            <div>
+              <p class="eyebrow">Policy registry</p>
+              <h2 id="policies-heading">Policies</h2>
+              <p>Policies shown here are read from <code>PoliciesJSON(owner)</code>. Only the owner can change them in the realm.</p>
+            </div>
+            <a class="button button-primary" href="#/create-policy">Create policy</a>
+          </div>
+
+          <section class="panel emergency-panel" aria-labelledby="emergency-heading">
+            <div>
+              <p class="eyebrow">Emergency protection</p>
+              <h3 id="emergency-heading">Account pause</h3>
+              <p id="emergency-status">Pause state unavailable until account data loads.</p>
+            </div>
+            <div class="button-row">
+              <button class="button button-danger" id="pause-account" type="button">Activate emergency pause</button>
+              <button class="button button-secondary" id="resume-account" type="button">Deactivate pause</button>
+            </div>
+          </section>
+
+          <form class="panel form-panel" id="policy-pause-form">
+            <h3>Policy emergency pause</h3>
+            <p class="muted">Pause or resume one policy with <code>SetPolicyEmergencyPause(policyID, paused)</code>. The realm checks policy ownership.</p>
+            <div class="form-grid two">
+              <label>Policy ID *
+                <input name="policyId" autocomplete="off" spellcheck="false" placeholder="Policy ID from the realm">
+              </label>
+              <label>Pause state *
+                <select name="paused">
+                  <option value="true">Paused</option>
+                  <option value="false">Not paused</option>
+                </select>
+              </label>
+            </div>
+            <button class="button button-danger" type="submit">Review policy pause transaction</button>
+          </form>
+
+          <div id="policies-list" class="card-list" aria-live="polite"></div>
+        </section>
+
+        <section class="view" id="view-create-policy" data-view="create-policy" aria-labelledby="policy-form-heading" hidden>
+          <div class="view-head">
+            <div>
+              <p class="eyebrow">Policy builder</p>
+              <h2 id="policy-form-heading">Create policy</h2>
+              <p>Client validation catches obvious mistakes. Realm validation is authoritative.</p>
+            </div>
+            <button class="button button-secondary" id="reset-policy-form" type="button">Reset form</button>
+          </div>
+
+          <form class="panel form-panel" id="policy-form">
+            <input type="hidden" name="policyId" id="policy-id">
+            <div class="form-section">
+              <h3>Identity and scope</h3>
+              <div class="form-grid two">
+                <label>Policy name *
+                  <input name="name" required maxlength="120" autocomplete="off" placeholder="Vault transfer guard">
+                </label>
+                <label>Action type
+                  <input name="actionType" value="vault.transfer" autocomplete="off" placeholder="vault.transfer">
+                  <small>Leave empty to match any action.</small>
+                </label>
+              </div>
+              <label>Description
+                <textarea name="description" rows="3" maxlength="600" placeholder="What this policy protects and why."></textarea>
+              </label>
+              <label>Target realm path
+                <input name="targetPath" autocomplete="off" spellcheck="false">
+                <small>Leave empty to match any target. A code realm still needs explicit trust below.</small>
+              </label>
+            </div>
+
+            <div class="form-section">
+              <h3>Limits</h3>
+              <div class="form-grid three">
+                <label>Maximum per action, GNOT
+                  <input name="maxAmount" inputmode="decimal" value="50" autocomplete="off">
+                  <small>Use 0 only if the realm treats it as no per-action cap.</small>
+                </label>
+                <label>Window spending limit, GNOT
+                  <input name="windowLimit" inputmode="decimal" value="200" autocomplete="off">
+                </label>
+                <label>Window seconds
+                  <input name="windowSeconds" inputmode="numeric" value="86400" autocomplete="off">
+                </label>
+                <label>Maximum actions in window
+                  <input name="maxActions" inputmode="numeric" value="20" autocomplete="off">
+                </label>
+                <label>Approval threshold, GNOT
+                  <input name="approvalThreshold" inputmode="decimal" value="100" autocomplete="off">
+                </label>
+                <label>Required approvals
+                  <input name="requiredApprovals" inputmode="numeric" value="2" autocomplete="off">
+                </label>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3>Recipients, trusted realms, and approvers</h3>
+              <label>Approved recipient addresses, comma separated
+                <textarea name="approvedRecipients" rows="2" spellcheck="false" placeholder="g1..., g1..."></textarea>
+                <small>A non-empty list means only listed recipients pass.</small>
+              </label>
+              <label>Blocked recipient addresses, comma separated
+                <textarea name="blockedRecipients" rows="2" spellcheck="false" placeholder="g1..., g1..."></textarea>
+                <small>A blocklist match always blocks.</small>
+              </label>
+              <label>Trusted target realm paths, comma separated
+                <textarea name="trustedTargets" rows="2" spellcheck="false"></textarea>
+                <small>Trust only realm paths you have reviewed.</small>
+              </label>
+              <label>Approver addresses, comma separated
+                <textarea name="approvers" rows="2" spellcheck="false" placeholder="g1..., g1..."></textarea>
+                <small>The owner cannot approve their own request.</small>
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <button class="button button-primary" id="policy-submit" type="submit">Review create policy transaction</button>
+              <a class="button button-secondary" href="#/policies">Cancel</a>
+            </div>
+            <p class="microcopy">Submitting this form prepares a transaction review. Nothing is signed until you choose Adena, gnoweb, or gnokey.</p>
+          </form>
+        </section>
+
+        <section class="view" id="view-simulator" data-view="simulator" aria-labelledby="simulator-heading" hidden>
+          <div class="view-head">
+            <div>
+              <p class="eyebrow">Read-only EvaluateJSON</p>
+              <h2 id="simulator-heading">Transaction simulator</h2>
+              <p>Simulation asks the realm what would happen. It does not reserve usage, create a request, or move funds.</p>
+            </div>
+            <span class="badge badge-outline">No on-chain execution</span>
+          </div>
+
+          <div class="scenario-grid" aria-label="Preset scenarios">
+            <button type="button" data-scenario="within-limit"><strong>Scenario 1</strong><span>10 GNOT with a 50 GNOT maximum. Expected ALLOW if other rules pass.</span></button>
+            <button type="button" data-scenario="above-limit"><strong>Scenario 2</strong><span>500 GNOT with a 50 GNOT maximum. Expected BLOCK.</span></button>
+            <button type="button" data-scenario="blocklisted"><strong>Scenario 3</strong><span>Use your entered blocklisted recipient. Expected BLOCK.</span></button>
+            <button type="button" data-scenario="approved"><strong>Scenario 4</strong><span>Use your entered approved recipient within limit. Expected ALLOW.</span></button>
+            <button type="button" data-scenario="paused"><strong>Scenario 5</strong><span>Evaluate while emergency pause is active. Expected BLOCK.</span></button>
+          </div>
+
+          <div class="split-layout">
+            <form class="panel form-panel" id="simulator-form">
+              <h3>Simulation inputs</h3>
+              <label>Policy owner address *
+                <input name="owner" autocomplete="off" spellcheck="false" placeholder="g1...">
+              </label>
+              <label>Target realm path *
+                <input name="target" autocomplete="off" spellcheck="false">
+              </label>
+              <label>Recipient address *
+                <input name="recipient" autocomplete="off" spellcheck="false" placeholder="g1...">
+              </label>
+              <div class="form-grid two">
+                <label>Action type *
+                  <input name="action" value="vault.transfer" autocomplete="off">
+                </label>
+                <label>Amount in GNOT *
+                  <input name="amount" inputmode="decimal" value="10" autocomplete="off">
+                </label>
+              </div>
+              <p class="microcopy" id="scenario-note">Presets set the amount and explain the assumption. Owner, recipient, and target remain your entered values.</p>
+              <button class="button button-primary button-block" type="submit">Run read-only simulation</button>
+            </form>
+
+            <section class="panel" aria-labelledby="simulation-result-heading">
+              <div class="panel-head">
+                <h3 id="simulation-result-heading">Realm decision</h3>
+                <span class="badge badge-outline">Simulation only</span>
+              </div>
+              <div id="simulator-result" class="result-box result-box-large" aria-live="polite">
+                No simulation has run yet.
+              </div>
+              <div class="callout">
+                <strong>Simulation is not execution.</strong>
+                <span>A protected application must still call the authorization flow during its real transaction and obey the result.</span>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="view-vault" data-view="vault" aria-labelledby="vault-heading" hidden>
+          <div class="view-head">
+            <div>
+              <p class="eyebrow">Reference integration</p>
+              <h2 id="vault-heading">Protected vault</h2>
+              <p>The vault asks BOUNCER before every transfer and moves coins only after an allowed or fully approved decision.</p>
+            </div>
+            <a class="button button-secondary" id="vault-gnoweb-link" href="#" target="_blank" rel="noreferrer">Open vault on gnoweb</a>
+          </div>
+
+          <div class="stat-grid stat-grid-three" id="vault-stats" aria-live="polite"></div>
+
+          <div class="split-layout">
+            <form class="panel form-panel" id="deposit-form">
+              <h3>Deposit testnet GNOT</h3>
+              <p class="muted">Deposit credits the vault ledger for the signing account. Coins sent directly to the realm address are not credited.</p>
+              <label>Amount in GNOT *
+                <input name="amount" inputmode="decimal" placeholder="25" autocomplete="off">
+              </label>
+              <button class="button button-primary button-block" type="submit">Review deposit transaction</button>
+            </form>
+
+            <form class="panel form-panel" id="transfer-form">
+              <h3>Request protected transfer</h3>
+              <label>Unique request ID *
+                <input name="requestId" autocomplete="off" spellcheck="false">
+                <small>Request IDs cannot be reused for the same owner and target.</small>
+              </label>
+              <label>Recipient address *
+                <input name="recipient" autocomplete="off" spellcheck="false" placeholder="g1...">
+              </label>
+              <label>Amount in GNOT *
+                <input name="amount" inputmode="decimal" placeholder="10" autocomplete="off">
+              </label>
+              <button class="button button-primary button-block" type="submit">Review transfer transaction</button>
+            </form>
+          </div>
+
+          <div class="split-layout">
+            <section class="panel" aria-labelledby="vault-pending-heading">
+              <div class="panel-head"><h3 id="vault-pending-heading">Pending vault transfers</h3></div>
+              <div id="vault-pending" aria-live="polite"></div>
+            </section>
+            <section class="panel" aria-labelledby="vault-history-heading">
+              <div class="panel-head"><h3 id="vault-history-heading">Vault history</h3></div>
+              <div id="vault-history" aria-live="polite"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="view-activity" data-view="activity" aria-labelledby="activity-heading" hidden>
+          <div class="view-head">
+            <div>
+              <p class="eyebrow">Audit records</p>
+              <h2 id="activity-heading">Security activity</h2>
+              <p>Authorization records and vault history are shown separately because they are separate realm records.</p>
+            </div>
+            <label class="filter-label">Filter authorization status
+              <select id="activity-filter">
+                <option value="">All statuses</option>
+                <option value="ALLOW">Allow</option>
+                <option value="ALLOWED">Allowed</option>
+                <option value="BLOCK">Block</option>
+                <option value="BLOCKED">Blocked</option>
+                <option value="PENDING">Pending approval</option>
+                <option value="APPROVED">Approved</option>
+                <option value="REJECTED">Rejected</option>
+                <option value="EXECUTED">Executed</option>
+                <option value="EXPIRED">Expired</option>
+                <option value="CANCELLED">Cancelled</option>
+              </select>
+            </label>
+          </div>
+          <section class="panel" aria-labelledby="authorization-activity-heading">
+            <div class="panel-head"><h3 id="authorization-activity-heading">BOUNCER authorization requests</h3></div>
+            <div id="activity-requests" aria-live="polite"></div>
+          </section>
+          <section class="panel" aria-labelledby="vault-activity-heading">
+            <div class="panel-head"><h3 id="vault-activity-heading">Protected vault history</h3></div>
+            <div id="activity-vault" aria-live="polite"></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-approvals" data-view="approvals" aria-labelledby="approvals-heading" hidden>
+          <div class="view-head">
+            <div>
+              <p class="eyebrow">High-risk actions</p>
+              <h2 id="approvals-heading">Approval center</h2>
+              <p>Configured approvers act directly in BOUNCER. Duplicate and unauthorized approvals are rejected by the realm.</p>
+            </div>
+          </div>
+
+          <section class="panel" aria-labelledby="pending-approvals-heading">
+            <div class="panel-head"><h3 id="pending-approvals-heading">Pending and approved requests for read owner</h3></div>
+            <div id="approvals-list" aria-live="polite"></div>
+          </section>
+
+          <div class="split-layout">
+            <form class="panel form-panel" id="approval-action-form">
+              <h3>Approve or reject by request</h3>
+              <label>Request owner address *
+                <input name="owner" autocomplete="off" spellcheck="false" placeholder="g1...">
+              </label>
+              <label>Target realm path *
+                <input name="target" autocomplete="off" spellcheck="false">
+              </label>
+              <label>Request ID *
+                <input name="requestId" autocomplete="off" spellcheck="false">
+              </label>
+              <div class="button-row">
+                <button class="button button-primary" type="submit" name="decision" value="approve">Review approval</button>
+                <button class="button button-danger" type="submit" name="decision" value="reject">Review rejection</button>
+              </div>
+            </form>
+
+            <form class="panel form-panel" id="approval-execute-form">
+              <h3>Execute, sync, or cancel vault request</h3>
+              <label>Request owner address *
+                <input name="owner" autocomplete="off" spellcheck="false" placeholder="g1...">
+                <small>Required for ExecuteApproved and SyncPending. CancelPending uses the request ID only.</small>
+              </label>
+              <label>Vault request ID *
+                <input name="requestId" autocomplete="off" spellcheck="false">
+              </label>
+              <p class="muted">Execution rechecks emergency state, trust, hard rules, expiry, exact fields, and usage before payment. SyncPending refreshes the vault pending state for the owner and request.</p>
+              <div class="button-row">
+                <button class="button button-primary" type="submit" name="operation" value="execute">Review execute approved</button>
+                <button class="button button-secondary" type="submit" name="operation" value="sync">Review sync pending</button>
+                <button class="button button-secondary" type="submit" name="operation" value="cancel">Review cancel pending</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section class="view" id="view-settings" data-view="settings" aria-labelledby="settings-heading" hidden>
+          <div class="view-head">
+            <div>
+              <p class="eyebrow">Connection and read scope</p>
+              <h2 id="settings-heading">Settings</h2>
+              <p>Settings are stored only in this browser. Changing them does not change realm state.</p>
+            </div>
+          </div>
+          <form class="panel form-panel" id="settings-form">
+            <div class="form-grid two">
+              <label>Network name
+                <input name="networkName" autocomplete="off">
+              </label>
+              <label>Chain ID
+                <input name="chainId" autocomplete="off" spellcheck="false">
+              </label>
+              <label>RPC URL
+                <input name="rpcUrl" type="url" autocomplete="off" spellcheck="false">
+              </label>
+              <label>Gnoweb URL
+                <input name="gnowebUrl" type="url" autocomplete="off" spellcheck="false">
+              </label>
+              <label>BOUNCER realm path
+                <input name="bouncerPath" autocomplete="off" spellcheck="false">
+              </label>
+              <label>Protected Vault realm path
+                <input name="vaultPath" autocomplete="off" spellcheck="false">
+              </label>
+              <label>Read owner address
+                <input name="ownerAddress" autocomplete="off" spellcheck="false" placeholder="Optional g1...">
+                <small>Used for read-only account views when set. Wallet signing still uses the connected Adena account.</small>
+              </label>
+              <label>Activity request limit
+                <input name="requestLimit" inputmode="numeric" autocomplete="off">
+              </label>
+              <label>Gas fee, ugnot
+                <input name="gasFee" inputmode="numeric" autocomplete="off">
+              </label>
+              <label>Gas wanted
+                <input name="gasWanted" inputmode="numeric" autocomplete="off">
+              </label>
+            </div>
+            <div class="form-actions">
+              <button class="button button-primary" type="submit">Save settings and refresh</button>
+              <button class="button button-secondary" id="reset-settings" type="button">Reset to Onyx defaults</button>
+            </div>
+          </form>
+          <section class="panel" aria-labelledby="connection-details-heading">
+            <h3 id="connection-details-heading">Current connection details</h3>
+            <div id="connection-details" class="detail-list"></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-documentation" data-view="documentation" aria-labelledby="documentation-heading" hidden>
+          <div class="view-head">
+            <div>
+              <p class="eyebrow">Developer guide</p>
+              <h2 id="documentation-heading">Documentation</h2>
+              <p>BOUNCER is infrastructure for applications that explicitly integrate and enforce it.</p>
+            </div>
+            <div class="button-row">
+              <a class="button button-secondary" id="bouncer-gnoweb-link" href="#" target="_blank" rel="noreferrer">BOUNCER on gnoweb</a>
+              <a class="button button-secondary" id="docs-vault-gnoweb-link" href="#" target="_blank" rel="noreferrer">Vault on gnoweb</a>
+            </div>
+          </div>
+
+          <div class="docs-grid">
+            <article class="panel">
+              <h3>Authorization flow</h3>
+              <ol class="doc-list">
+                <li>Authenticate the user inside your protected realm.</li>
+                <li>Bind the request to the correct owner, recipient, amount, action, and unique request ID.</li>
+                <li>Cross into BOUNCER with <code>AuthorizeAndReserve</code>.</li>
+                <li>Execute only on ALLOW. Lock funds and wait on REQUIRE_APPROVAL. Stop on BLOCK.</li>
+                <li>Call <code>MarkExecuted</code> in the same transaction for an immediate allowed action.</li>
+              </ol>
+            </article>
+            <article class="panel">
+              <h3>Trust model</h3>
+              <ul class="doc-list">
+                <li>Policy owner comes from the direct caller, never an owner argument.</li>
+                <li>Target realm path comes from the crossing caller, so an app cannot claim another path.</li>
+                <li>A code realm needs explicit trust in an applicable policy.</li>
+                <li>A trusted app can still misbehave inside authority the user granted it.</li>
+                <li>There is no deployer administrator for other users.</li>
+              </ul>
+            </article>
+            <article class="panel">
+              <h3>Integration pattern</h3>
+              <pre class="code-block"><code>import bouncer "gno.land/r/OWNER/bouncer"
+
+decision := bouncer.AuthorizeAndReserve(
+    cross(cur),
+    requestID,
+    owner,
+    "transfer",
+    recipient,
+    amountUgnot,
+    "protected transfer",
+)</code></pre>
+              <p class="muted">Replace OWNER with the deployed namespace and parse the returned structured decision in your realm. Do not execute from a frontend decision.</p>
+            </article>
+            <article class="panel">
+              <h3>Read API</h3>
+              <ul class="doc-list mono-list">
+                <li>EvaluateJSON(owner, targetPath, actionType, recipient, amountUgnot)</li>
+                <li>PoliciesJSON(owner)</li>
+                <li>AccountJSON(owner)</li>
+                <li>RequestsJSON(owner, limit)</li>
+                <li>StatsJSON()</li>
+                <li>Vault BalanceJSON(owner), PendingJSON(owner), HistoryJSON(owner, limit)</li>
+              </ul>
+            </article>
+            <article class="panel">
+              <h3>Error handling</h3>
+              <ul class="doc-list">
+                <li>Treat BLOCK as final for that request ID. Reuse is replay and will be rejected.</li>
+                <li>Show the realm reason and failed policies to the user.</li>
+                <li>Pending approvals expire after seven days.</li>
+                <li>Approved execution rechecks current pause, trust, rules, expiry, fields, and usage.</li>
+                <li>Any panic in the atomic vault flow reverts reservation, ledger changes, and payment together.</li>
+              </ul>
+            </article>
+            <article class="panel">
+              <h3>Security assumptions and limits</h3>
+              <ul class="doc-list">
+                <li>BOUNCER protects only applications that integrate and enforce it.</li>
+                <li>Authorization does not move assets. The protected application executes.</li>
+                <li>Vault deposits must use Deposit to credit a user ledger.</li>
+                <li>A realm cannot know its own transaction hash. This UI shows one only when a wallet or RPC response provides it.</li>
+                <li>Never enter a seed phrase or private key into this frontend.</li>
+              </ul>
+            </article>
+          </div>
+
+          <section class="panel" aria-labelledby="test-heading">
+            <h3 id="test-heading">Test instructions</h3>
+            <pre class="code-block"><code>gno fmt ./...
+gno lint ./...
+gno test ./...</code></pre>
+            <p class="muted">Run realm tests from the project root with the supported Gno toolchain. Frontend reads require the configured realms to be deployed on the selected network.</p>
+          </section>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>BOUNCER</span>
+        <span>Programmable security for Gno applications.</span>
+        <span id="footer-network">Onyx · onyx-1</span>
+      </footer>
+    </div>
+  </div>
+
+  <section class="action-panel" id="action-panel" aria-labelledby="action-title" hidden>
+    <div class="action-panel-head">
+      <div>
+        <p class="eyebrow">Transaction review</p>
+        <h2 id="action-title">Prepared action</h2>
+      </div>
+      <button class="icon-button" id="close-action" type="button" aria-label="Close transaction review">×</button>
+    </div>
+    <p id="action-summary"></p>
+    <dl class="compact-dl action-details">
+      <div><dt>Realm</dt><dd id="action-realm"></dd></div>
+      <div><dt>Function</dt><dd id="action-function"></dd></div>
+      <div><dt>Send</dt><dd id="action-send"></dd></div>
+      <div><dt>Gas</dt><dd id="action-gas"></dd></div>
+    </dl>
+    <div class="result-box" id="action-result" aria-live="polite">Review the call before signing.</div>
+    <div class="button-row">
+      <button class="button button-primary" id="sign-action" type="button">Sign with Adena</button>
+      <a class="button button-secondary" id="action-gnoweb" href="#" target="_blank" rel="noreferrer">Open gnoweb action</a>
+      <button class="button button-secondary" id="copy-command" type="button">Copy gnokey command</button>
+    </div>
+    <label class="command-label">Equivalent gnokey command
+      <textarea id="action-command" rows="7" readonly spellcheck="false"></textarea>
+    </label>
+    <p class="microcopy">Replace YOUR_KEY_NAME with your local gnokey key name. Check the chain, realm, function, arguments, send amount, and gas before signing.</p>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

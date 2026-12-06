@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="BOUNCER logo">
+  <defs>
+    <linearGradient id="brass" gradientUnits="userSpaceOnUse" x1="14" y1="10" x2="50" y2="54">
+      <stop offset="0" stop-color="#f0cd7e"/>
+      <stop offset="0.55" stop-color="#d9a441"/>
+      <stop offset="1" stop-color="#a97a24"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0c0a08"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="#3a2f1d" stroke-width="1.5"/>
+  <path d="M17 51 V30 a15 15 0 0 1 30 0 V51" fill="none" stroke="url(#brass)" stroke-width="2" opacity="0.55"/>
+  <path d="M26 18 V46" stroke="url(#brass)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M26 18 H35.5 a7 7 0 0 1 0 14 H26" fill="none" stroke="url(#brass)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M26 32 H37.5 a7 7 0 0 1 0 14 H26" fill="none" stroke="url(#brass)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="26" cy="32" r="2.1" fill="#f3ead8"/>
+</svg>
