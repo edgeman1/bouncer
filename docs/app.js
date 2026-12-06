@@ -365,27 +365,29 @@
       });
   }
 
-  function establishAdena(provider, legacy, networkAdded) {
+  function establishAdena(provider, useChainId, networkAdded) {
     return Promise.resolve()
       .then(function () {
-        return legacy
-          ? provider.AddEstablish("BOUNCER")
-          : provider.AddEstablish("BOUNCER", [state.settings.chainId]);
+        return useChainId
+          ? provider.AddEstablish("BOUNCER", [state.settings.chainId])
+          : provider.AddEstablish("BOUNCER");
       })
       .then(function (response) {
         var type = walletResponseType(response);
-        if (!legacy && !networkAdded && type === "UNADDED_NETWORK") {
-          return addAdenaNetwork(provider).then(function () { return establishAdena(provider, false, true); });
+        if (!useChainId && type === "UNEXPECTED_ERROR") {
+          return establishAdena(provider, true, false);
         }
-        if (!legacy && type === "INVALID_FORMAT") {
-          return establishAdena(provider, true);
+        if (useChainId && !networkAdded && type === "UNADDED_NETWORK") {
+          return addAdenaNetwork(provider).then(function () { return establishAdena(provider, true, true); });
         }
         return assertWalletSuccess(response, "Adena connection", ["ALREADY_CONNECTED"]);
       });
   }
 
   function switchAdenaNetwork(provider, networkAdded) {
-    if (typeof provider.SwitchNetwork !== "function") return Promise.resolve(null);
+    if (typeof provider.SwitchNetwork !== "function") {
+      throw new Error("Adena is not on " + state.settings.chainId + ". Switch Adena to Onyx, then connect again.");
+    }
     return Promise.resolve()
       .then(function () { return provider.SwitchNetwork(state.settings.chainId); })
       .then(function (response) {
@@ -393,6 +395,31 @@
           return addAdenaNetwork(provider).then(function () { return switchAdenaNetwork(provider, true); });
         }
         return assertWalletSuccess(response, "Switch to Onyx", ["REDUNDANT_CHANGE_REQUEST"]);
+      });
+  }
+
+  function readAdenaAccount(provider) {
+    var account;
+    return Promise.resolve()
+      .then(function () { return provider.GetAccount(); })
+      .then(function (response) {
+        assertWalletSuccess(response, "GetAccount");
+        account = walletResponseData(response) || {};
+        if (typeof provider.GetNetwork !== "function") return null;
+        return Promise.resolve()
+          .then(function () { return provider.GetNetwork(); })
+          .then(function (networkResponse) {
+            assertWalletSuccess(networkResponse, "GetNetwork");
+            return walletResponseData(networkResponse) || null;
+          })
+          .catch(function () { return null; });
+      })
+      .then(function (network) {
+        return {
+          account: account,
+          network: network,
+          chainId: pick(network, ["chainId", "chainID", "id"]) || pick(account, ["chainId", "chainID"])
+        };
       });
   }
 
@@ -456,25 +483,29 @@
     state.wallet.status = "Waiting for Adena approval.";
     renderWallet();
 
-    var accountResponse;
-    return establishAdena(provider, false)
+    var stage = "connection request";
+    return establishAdena(provider, false, false)
       .then(function () {
-        state.wallet.status = "Connected. Checking the Onyx network in Adena.";
+        stage = "account read";
+        state.wallet.status = "Connected. Reading Adena account.";
         renderWallet();
-        return switchAdenaNetwork(provider);
+        return readAdenaAccount(provider);
       })
-      .then(function () { return provider.GetAccount(); })
-      .then(function (response) {
-        accountResponse = assertWalletSuccess(response, "GetAccount");
-        return provider.GetNetwork();
+      .then(function (result) {
+        if (!result.chainId || String(result.chainId) === String(state.settings.chainId)) return result;
+        stage = "network switch";
+        state.wallet.status = "Adena is on " + result.chainId + ". Waiting for approval to switch to Onyx.";
+        renderWallet();
+        return switchAdenaNetwork(provider, false).then(function () {
+          stage = "account read after network switch";
+          return readAdenaAccount(provider);
+        });
       })
-      .then(function (networkResponse) {
-        assertWalletSuccess(networkResponse, "GetNetwork");
-        var account = walletResponseData(accountResponse) || {};
-        var network = walletResponseData(networkResponse) || null;
-        var connectedChainId = pick(network, ["chainId", "chainID", "id"]) || pick(account, ["chainId", "chainID"]);
-        if (connectedChainId && String(connectedChainId) !== String(state.settings.chainId)) {
-          throw new Error("Adena is on " + connectedChainId + ", not " + state.settings.chainId + ". Switch Adena to Onyx, then connect again.");
+      .then(function (result) {
+        var account = result.account;
+        var network = result.network;
+        if (result.chainId && String(result.chainId) !== String(state.settings.chainId)) {
+          throw new Error("Adena is on " + result.chainId + ", not " + state.settings.chainId + ". Switch Adena to Onyx, then connect again.");
         }
         var address = pick(account, ["address", "addr", "accountAddress"]);
         if (!address && account.account) address = pick(account.account, ["address", "addr"]);
@@ -497,7 +528,7 @@
       })
       .catch(function (error) {
         state.wallet.connected = false;
-        state.wallet.status = "Adena connection failed: " + error.message + " You can still use gnoweb actions or gnokey commands.";
+        state.wallet.status = "Adena connection failed at " + stage + ": " + error.message + " You can still use gnoweb actions or gnokey commands.";
         renderWallet();
         toast(state.wallet.status, "bad");
         return false;
